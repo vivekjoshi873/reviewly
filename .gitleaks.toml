@@ -1,0 +1,12 @@
+title = "ReviewRadar"
+[allowlist]
+description = "documented fake credentials in samples/evals"
+paths = [
+  '''backend/samples/''',
+  '''backend/evals/''',
+  '''backend/tests/''',
+]
+regexes = [
+  '''sk_test_exampleonlynotreal''',
+  '''CHANGE_ME''',
+]

@@ -1,0 +1,108 @@
+{
+  "repos": [
+    {
+      "id": 1,
+      "installation_id": 1,
+      "full_name": "acme/payments",
+      "enabled": true,
+      "last_review": "2026-11-22T18:04:00Z"
+    },
+    {
+      "id": 2,
+      "installation_id": 1,
+      "full_name": "acme/web",
+      "enabled": true,
+      "last_review": "2026-11-21T09:12:00Z"
+    }
+  ],
+  "reviews": [
+    {
+      "id": 10,
+      "installation_id": 1,
+      "repository_id": 1,
+      "repo": "acme/payments",
+      "pr": 42,
+      "title": "Charge retry backoff",
+      "status": "completed",
+      "head_sha": "abc1234",
+      "model": "fake-heuristic",
+      "provider": "fake",
+      "tokens_in": 1200,
+      "tokens_out": 400,
+      "cost_usd": 0,
+      "latency_ms": 840,
+      "summary": "Two findings on added lines. Quiet on the rest.",
+      "created_at": "2026-11-22T18:04:00Z"
+    },
+    {
+      "id": 11,
+      "installation_id": 1,
+      "repository_id": 2,
+      "repo": "acme/web",
+      "pr": 18,
+      "title": "Rename button label",
+      "status": "completed",
+      "head_sha": "def5678",
+      "model": "fake-heuristic",
+      "provider": "fake",
+      "tokens_in": 400,
+      "tokens_out": 20,
+      "cost_usd": 0,
+      "latency_ms": 210,
+      "summary": "No issues to report.",
+      "created_at": "2026-11-21T09:12:00Z"
+    }
+  ],
+  "findings": [
+    {
+      "id": 100,
+      "review_id": 10,
+      "file": "app.py",
+      "line": 2,
+      "severity": "critical",
+      "category": "security",
+      "title": "Possible SQL injection",
+      "explanation": "User-controlled data is interpolated into SQL. Use bound parameters.",
+      "suggested_fix": "cursor.execute('SELECT * FROM users WHERE id=%s', (user_id,))",
+      "confidence": 0.9,
+      "evidence_quote": "cursor.execute(f\"SELECT * FROM users WHERE id={user_id}\")",
+      "feedback": null
+    },
+    {
+      "id": 101,
+      "review_id": 10,
+      "file": "app.py",
+      "line": 8,
+      "severity": "warning",
+      "category": "bug",
+      "title": "Resource leak",
+      "explanation": "A handle is opened without a context manager or close.",
+      "suggested_fix": "with open(path) as f: return f.read()",
+      "confidence": 0.8,
+      "evidence_quote": "f = open(path)",
+      "feedback": null
+    }
+  ],
+  "stats": {
+    "reviews": 12,
+    "findings_by_severity": { "critical": 3, "warning": 7, "suggestion": 2 },
+    "top_categories": { "security": 4, "bug": 6, "maintainability": 2 },
+    "avg_latency_ms": 920,
+    "est_hours_saved": 3.0,
+    "trend": [
+      { "day": "Mon", "reviews": 1 },
+      { "day": "Tue", "reviews": 2 },
+      { "day": "Wed", "reviews": 1 },
+      { "day": "Thu", "reviews": 3 },
+      { "day": "Fri", "reviews": 2 },
+      { "day": "Sat", "reviews": 1 },
+      { "day": "Sun", "reviews": 2 }
+    ]
+  },
+  "settings": {
+    "ignore_paths": ["dist/**", "build/**"],
+    "severity_threshold": "suggestion",
+    "categories": ["bug", "security", "performance", "maintainability"],
+    "team_rules": "Prefer bound parameters. Do not nitpick naming."
+  }
+}

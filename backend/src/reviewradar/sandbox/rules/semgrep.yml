@@ -1,0 +1,11 @@
+rules:
+  - id: rr.sql-fstring
+    languages: [python]
+    message: SQL built with an f-string
+    severity: ERROR
+    pattern: cursor.execute(f"...")
+  - id: rr.open-no-with
+    languages: [python]
+    message: open() without a context manager
+    severity: WARNING
+    pattern: open(...)

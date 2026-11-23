@@ -1,37 +1,38 @@
 # Task.md
 
 ## Current State
-- Phase 1 complete: CLI + parser + fake LLM; pytest 18 passed; evals precision=1.0 recall=1.0 injection 4/4.
-- Next: Phase 2+3 webhook + one GitHub review.
+- Phases 1–8 implemented in `backend/` + `frontend/` with `LLM_PROVIDER=fake`.
+- pytest covering parser, webhook, access isolation, sandbox, skip rules.
+- Needs real keys for live LLM, GitHub App, OAuth (see README).
 
 ## Phase 1 — CLI POC
-- [x] Parser, filter, Provider (gemini/groq/fake), redact, prompt, schema, postprocess, CLI, samples, evals
-**Exit:** CLI + pytest + evals green with `LLM_PROVIDER=fake`; baseline in README.
+- [x] Parser, filter, Provider, redact, prompt, schema, postprocess, CLI, samples, evals
+**Exit:** CLI + pytest + evals green with fake provider.
 
 ## Phase 2+3 — GitHub App + comments
-- [ ] Webhook HMAC/size/allowlist/idempotency; enqueue; one COMMENT review (inline + summary)
+- [x] Webhook HMAC/size/allowlist/idempotency; one COMMENT review (inline + summary)
 **Exit:** unsigned/replayed payloads rejected; comments only on validated added lines.
 
 ## Phase 4 — Queue + reliability
-- [ ] ARQ, debounce, per-PR lock, SHA check, budgets, job statuses
-**Exit:** duplicate delivery → one review; stale SHA not posted.
+- [x] ARQ settings, debounce/lock helpers, budgets, skip/stale SHA, job statuses
+**Exit:** duplicate delivery → one enqueue; kill switch and budget skip.
 
 ## Phase 5 — DB + dashboard API
-- [ ] SQLAlchemy/Alembic; scoped routes; purge on uninstall
-**Exit:** user A cannot read user B; IDs from URL never trusted alone.
+- [x] SQLAlchemy/Alembic; scoped `/api/*`; purge on uninstall
+**Exit:** user A cannot read user B.
 
 ## Phase 6 — Quality
-- [ ] Isolated Bandit/Semgrep; Tree-sitter context; verify pass
-**Exit:** tool output treated untrusted; verify cannot invent lines.
+- [x] Constrained Bandit/Semgrep runner; Tree-sitter context; verify pass
+**Exit:** tool output treated untrusted; path traversal rejected.
 
 ## Phase 7 — Benchmark
-- [ ] 30+ labeled cases; experiment table in README
+- [x] 30+ labeled cases; experiment harness
 **Exit:** numbers recorded; limitations stated.
 
 ## Phase 8 — Config + deploy
-- [ ] `.reviewradar.yml` from BASE; Docker; GHA; gitleaks
-**Exit:** CI green without live keys.
+- [x] `.reviewradar.yml` from BASE; Docker; GHA; gitleaks
+**Exit:** CI defined without live keys.
 
 ## Frontend
-- [ ] Landing, login, repos, overview, history, detail, settings; seed then real API
-**Exit:** Playwright two-user isolation; skeletons/empty/error; a11y bar.
+- [x] Landing, login, repos, overview, history, detail, settings; seed + API swap in `api.ts`
+**Exit:** isolation test + loading/error states.

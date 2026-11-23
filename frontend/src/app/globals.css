@@ -1,0 +1,33 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --accent: #2563eb;
+  --canvas: #fafafa;
+  --ink: #18181b;
+  --muted: #71717a;
+  --line: #e4e4e7;
+  --card: #ffffff;
+  --font-sans: "Geist", ui-sans-serif, system-ui;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular;
+}
+
+.dark {
+  --canvas: #09090b;
+  --ink: #fafafa;
+  --muted: #a1a1aa;
+  --line: #27272a;
+  --card: #18181b;
+}
+
+html,
+body {
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+*:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

@@ -1,0 +1,10 @@
+ignore_paths:
+  - dist/**
+  - build/**
+severity_threshold: suggestion
+categories:
+  - bug
+  - security
+  - performance
+  - maintainability
+team_rules: Prefer bound parameters. Do not nitpick naming.
