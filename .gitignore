@@ -1,0 +1,36 @@
+# secrets
+.env
+**/.env
+!.env.example
+!**/.env.example
+*.pem
+*.key
+
+# python
+backend/.venv/
+backend/venv/
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+**/.ruff_cache/
+**/*.egg-info/
+backend/dist/
+backend/build/
+
+# node
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/coverage/
+frontend/test-results/
+frontend/playwright-report/
+
+# misc
+.DS_Store
+*.log
+.coverage
+htmlcov/
+.idea/
+.vscode/
+evals/results/
+backend/evals/results/

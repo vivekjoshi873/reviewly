@@ -1,0 +1,9 @@
+diff --git a/mathx.py b/mathx.py
+--- a/mathx.py
++++ b/mathx.py
+@@ -1,3 +1,4 @@
+ def twice(n):
+-    return n + n
++    return n * 2
++
++PI = 3

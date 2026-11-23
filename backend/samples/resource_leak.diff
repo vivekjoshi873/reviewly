@@ -1,0 +1,8 @@
+diff --git a/io_util.py b/io_util.py
+--- a/io_util.py
++++ b/io_util.py
+@@ -1,2 +1,4 @@
+ def load(path):
+-    return path
++    f = open(path)
++    return f.read()

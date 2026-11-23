@@ -1,0 +1,11 @@
+diff --git a/safe.py b/safe.py
+--- a/safe.py
++++ b/safe.py
+@@ -1,2 +1,6 @@
+ def get_user(cursor, user_id):
+-    pass
++    cursor.execute("SELECT * FROM users WHERE id = %s", (user_id,))
++    return cursor.fetchone()
++
++def add(a, b):
++    return a + b
