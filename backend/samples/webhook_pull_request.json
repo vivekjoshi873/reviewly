@@ -1,0 +1,15 @@
+{
+  "action": "opened",
+  "installation": { "id": 1, "account": { "login": "acme" } },
+  "repository": { "full_name": "acme/app", "id": 11 },
+  "pull_request": {
+    "number": 42,
+    "title": "planted sql injection",
+    "draft": false,
+    "state": "open",
+    "html_url": "https://github.com/acme/app/pull/42",
+    "user": { "login": "dev", "type": "User" },
+    "head": { "sha": "abc123localreplay" },
+    "base": { "ref": "main", "sha": "base" }
+  }
+}

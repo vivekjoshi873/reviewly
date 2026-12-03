@@ -3,10 +3,12 @@ from __future__ import annotations
 import logging
 from typing import Any
 
+from arq.connections import RedisSettings
 from sqlalchemy.orm import Session
 
 from reviewradar.config import get_settings
-from reviewradar.db.repositories import save_review, upsert_repo
+from reviewradar.db.repositories import save_review, upsert_installation, upsert_repo
+
 from reviewradar.github.client import GitHubClient, PullSnapshot
 from reviewradar.github.comments import build_review_comments, format_summary
 from reviewradar.repo_config import load_repo_config
@@ -53,7 +55,14 @@ async def review_pull_request(
     if settings.kill_switch:
         log.warning("kill switch on review_id=none")
         return {"status": "skipped", "reason": "kill_switch"}
-    client = client or GitHubClient(installation_id=installation_id)
+    if client is None:
+        if settings.github_app_id:
+            client = GitHubClient(installation_id=installation_id)
+        else:
+            from reviewradar.github.local import LocalDiffClient
+
+            client = LocalDiffClient(installation_id=installation_id, head_sha=delivery_sha)
+    post_github = bool(settings.github_app_id)
     lock_key = f"{installation_id}:{owner}/{repo}:{number}"
     redis = None
     async with pr_lock(lock_key, redis) as got:
@@ -94,34 +103,52 @@ async def review_pull_request(
         if snap.file_cap_hit:
             result.meta.file_cap_hit = True
         comments = build_review_comments(result, result.files)
-        body = format_summary(result, title=snap.title, extra=extra_notes)
-        await client.create_review(
-            owner, repo, number, body=body, comments=comments, commit_id=snap.head_sha
+        body = format_summary(
+            result,
+            title=snap.title,
+            extra=extra_notes,
+            owner=owner,
+            repo=repo,
+            sha=snap.head_sha,
         )
-        if db is not None:
-            repo_row = upsert_repo(db, installation_id, 0, snap.repo_full_name)
-            save_review(
-                db,
-                installation_id=installation_id,
-                repo=repo_row,
-                number=number,
-                title=snap.title,
-                head_sha=snap.head_sha,
-                status="completed",
-                findings=result.findings,
-                summary=body,
-                model=result.meta.model,
-                provider=result.meta.provider,
-                tokens_in=result.meta.input_tokens,
-                tokens_out=result.meta.output_tokens,
-                cost=result.meta.cost_usd,
-                latency=result.meta.latency_ms,
+        posted = True
+        if not result.findings and not settings.post_on_clean:
+            posted = False
+            log.info("clean PR; skipping GitHub review post")
+        elif not post_github:
+            posted = False
+            log.info("local replay; skipping GitHub review post")
+        else:
+            await client.create_review(
+                owner, repo, number, body=body, comments=comments, commit_id=snap.head_sha
             )
-            db.commit()
-        return {"status": "completed", "comments": len(comments)}
+        if db is not None:
+            try:
+                upsert_installation(db, installation_id, owner)
+                repo_row = upsert_repo(db, installation_id, 0, snap.repo_full_name)
+                save_review(
+                    db,
+                    installation_id=installation_id,
+                    repo=repo_row,
+                    number=number,
+                    title=snap.title,
+                    head_sha=snap.head_sha,
+                    status="completed",
+                    findings=result.findings,
+                    summary=body,
+                    model=result.meta.model,
+                    provider=result.meta.provider,
+                    tokens_in=result.meta.input_tokens,
+                    tokens_out=result.meta.output_tokens,
+                    cost=result.meta.cost_usd,
+                    latency=result.meta.latency_ms,
+                )
+                db.commit()
+            except Exception:
+                log.exception("persist review failed after GitHub post")
+                db.rollback()
+        return {"status": "completed", "comments": len(comments), "posted": posted}
 
-
-from arq.connections import RedisSettings
 
 class WorkerSettings:
     functions = [review_pull_request]

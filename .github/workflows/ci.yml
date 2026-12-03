@@ -17,7 +17,7 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: ruff check src tests
       - run: pytest -q
-      - run: python -m evals.run
+      - run: python -m evals.run --write-frontend
       - run: pip-audit
       - name: gitleaks
         working-directory: .
@@ -38,4 +38,33 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run test
+      - run: npm run build
       - run: npm audit --audit-level=high
+      - name: no secrets in client bundle
+        run: |
+          if grep -R -E "GEMINI_API_KEY|GROQ_API_KEY|GITHUB_WEBHOOK_SECRET|GITHUB_OAUTH_SECRET|BEGIN RSA PRIVATE" .next/static 2>/dev/null; then
+            echo "secret-like string in client bundle"
+            exit 1
+          fi
+          echo "client bundle grep passed"
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: pip install -e ".[dev]"
+        working-directory: backend
+      - run: npm ci
+        working-directory: frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - run: npm run test:e2e
+        working-directory: frontend
+      - run: npm run test:e2e:live
+        working-directory: frontend

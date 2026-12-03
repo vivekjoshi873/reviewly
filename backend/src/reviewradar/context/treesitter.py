@@ -44,7 +44,7 @@ def extra_context_for_files(diff_text: str) -> str:
 
 def _line_to_byte(src: str, line: int) -> int:
     lines = src.split("\n")
-    return sum(len(l) + 1 for l in lines[: max(0, line - 1)])
+    return sum(len(row) + 1 for row in lines[: max(0, line - 1)])
 
 
 def _cover(node, byte_pos):

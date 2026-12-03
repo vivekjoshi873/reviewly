@@ -10,7 +10,6 @@ from reviewradar.api.main import app, set_enqueue
 from reviewradar.config import get_settings
 from reviewradar.diff.parser import parse_unified_diff
 from reviewradar.github.comments import build_review_comments
-from reviewradar.review.pipeline import run_review
 from reviewradar.review.schema import Finding
 from reviewradar.review.postprocess import postprocess
 from reviewradar.review.schema import ReviewOutput

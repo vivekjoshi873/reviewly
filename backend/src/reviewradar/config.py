@@ -40,11 +40,17 @@ class Settings(BaseSettings):
     llm_timeout_s: float = Field(default=30.0, alias="LLM_TIMEOUT_S")
     llm_max_tokens: int = Field(default=2048, alias="LLM_MAX_TOKENS")
     webhook_max_bytes: int = Field(default=1_000_000, alias="WEBHOOK_MAX_BYTES")
+    post_on_clean: bool = Field(default=True, alias="POST_ON_CLEAN")
+    dashboard_api_secret: str = Field(default="", alias="DASHBOARD_API_SECRET")
+    frontend_origin: str = Field(default="http://localhost:3000", alias="FRONTEND_ORIGIN")
+    local_diff_path: str = Field(default="", alias="LOCAL_DIFF_PATH")
+    sync_webhook: bool = Field(default=False, alias="SYNC_WEBHOOK")
 
     @field_validator("llm_provider", "llm_verify_provider")
     @classmethod
     def _provider(cls, v: str) -> str:
         allowed = {"fake", "gemini", "groq"}
+        v = (v or "").strip().lower()
         if v not in allowed:
             raise ValueError("LLM_PROVIDER must be one of: fake, gemini, groq")
         return v
@@ -52,7 +58,6 @@ class Settings(BaseSettings):
     @field_validator("github_api_base")
     @classmethod
     def _host(cls, v: str) -> str:
-        allowed = {"https://api.github.com", "https://api.github.com/"}
         if v.rstrip("/") not in {"https://api.github.com"}:
             raise ValueError("GITHUB_API_BASE must be the allowlisted GitHub API host")
         return v.rstrip("/")

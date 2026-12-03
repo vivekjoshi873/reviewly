@@ -125,6 +125,15 @@
   animation: sweep 8s linear infinite;
 }
 
+@keyframes funnel-flow {
+  from {
+    stroke-dashoffset: 48;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 @keyframes beam-spin {
   to {
     --beam-angle: 360deg;
@@ -171,5 +180,8 @@
   .pulse-dot,
   .aurora {
     animation: none;
+  }
+  [style*="funnel-flow"] {
+    animation: none !important;
   }
 }

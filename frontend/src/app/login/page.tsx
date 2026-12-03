@@ -1,30 +1,54 @@
-import { Nav } from "@/components/ui";
+import { RadarMark } from "@/components/radar-mark";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { signIn } from "@/auth";
+import Link from "next/link";
+
+function githubOAuthReady() {
+  const secret = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET;
+  const id = process.env.GITHUB_OAUTH_ID;
+  const key = process.env.GITHUB_OAUTH_SECRET;
+  return Boolean(secret && id && key);
+}
 
 export default function LoginPage() {
+  const oauth = githubOAuthReady();
+
   return (
-    <>
-      <Nav />
-      <main className="mx-auto max-w-md px-4 py-16">
-        <h1 className="text-2xl font-semibold">Sign in</h1>
-        <p className="mt-2 text-sm text-muted">
-          GitHub OAuth is used so ReviewRadar can list installations you already approved.
-        </p>
-        <form
-          className="mt-6"
-          action={async () => {
-            "use server";
-            await signIn("github");
-          }}
-        >
-          <button type="submit" className="w-full rounded-md bg-accent py-2 text-sm text-white">
-            Continue with GitHub
-          </button>
-        </form>
-        <p className="mt-4 text-xs text-muted">
-          Without GITHUB_OAUTH_ID the button will fail — use View demo on the landing page.
-        </p>
-      </main>
-    </>
+    <main id="content" className="relative flex min-h-screen flex-col items-center justify-center px-4">
+      <div className="pointer-events-none absolute inset-0 aurora" aria-hidden />
+      <Card className="relative z-10 w-full max-w-sm p-2">
+        <CardHeader className="items-center text-center">
+          <RadarMark className="h-12 w-12 text-primary" />
+          <CardTitle className="text-20">Sign in to ReviewRadar</CardTitle>
+          <CardDescription>
+            GitHub OAuth only. The dashboard is not available until you sign in. No GitHub token is stored in the
+            browser.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col items-center gap-4">
+          {oauth ? (
+            <form
+              action={async () => {
+                "use server";
+                await signIn("github", { redirectTo: "/overview" });
+              }}
+            >
+              <Button type="submit">Continue with GitHub</Button>
+            </form>
+          ) : (
+            <p className="text-13 text-muted-foreground">
+              Continue with GitHub needs <code className="font-mono">AUTH_SECRET</code>,{" "}
+              <code className="font-mono">GITHUB_OAUTH_ID</code>, and{" "}
+              <code className="font-mono">GITHUB_OAUTH_SECRET</code> in <code className="font-mono">frontend/.env</code>
+              .
+            </p>
+          )}
+          <Button asChild variant="link">
+            <Link href="/">Back</Link>
+          </Button>
+        </CardContent>
+      </Card>
+    </main>
   );
 }

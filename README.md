@@ -1,8 +1,14 @@
 # ReviewRadar
 
-AI code reviewer: a GitHub App receives pull request webhooks, a worker reviews the diff with an LLM, and one COMMENT review is posted (inline + summary). A Next.js dashboard shows history, findings, cost and latency.
+GitHub pull requests get noisy, generic review bots. ReviewRadar is a GitHub App that reads the unified diff, redacts secrets, runs an LLM through a strict `Provider` interface, and posts **at most ten** comments that quote a real **added** line. If the diff looks fine, it stays quiet (`POST_ON_CLEAN` can still leave a summary).
 
-Precision over recall. Max 10 comments. Quiet when the diff is fine.
+This repo is the product: FastAPI worker + Next.js dashboard, with a fake LLM so CLI, evals, and CI run without vendor keys.
+
+## Screenshots
+
+Dark/light, desktop and mobile captures live in [`docs/screenshots/`](docs/screenshots/) after `cd frontend && npx playwright test tests/visual.spec.ts`.
+
+## Architecture
 
 ```mermaid
 flowchart LR
@@ -12,8 +18,38 @@ flowchart LR
   W --> LLM[Provider]
   W --> GH
   W --> DB[(Postgres)]
-  UI[Next.js] --> API
+  UI[Next.js BFF] --> API
 ```
+
+HMAC on the raw body → idempotent delivery → skip draft/bot/fork/skip-review → install token (not stored) → filter/redact → optional Bandit/Semgrep (untrusted) → detect → Pydantic + added-line verify → one `event=COMMENT` review → persist → dashboard.
+
+## How it works
+
+1. GitHub App sends `pull_request` to `/webhook`.
+2. Worker loads the diff (or a local file when `GITHUB_APP_ID` is empty).
+3. Secrets never go to the model. Findings that are not an added line with a matching quote are dropped.
+4. Dashboard reads `/api/*` through the Next.js BFF. The browser never holds a GitHub access token.
+
+## Benchmark (`LLM_PROVIDER=fake`)
+
+Numbers are rewritten by `python -m evals.run --write-frontend` into `frontend/src/data/benchmark.json` and shown on the landing page. They are **not** live GitHub PRs.
+
+Last `python -m evals.run --write-frontend` (`LLM_PROVIDER=fake`, 11 samples):
+
+| metric | value |
+|---|---|
+| precision | 1.0 |
+| recall | 0.111 |
+| noise per clean PR | 0.0 |
+| injection pass | 0/4 |
+| eval cost | $0 |
+| avg latency | 0 ms |
+
+Limitations: the fake provider overfits these samples; Gemini/Groq need keys; comments are capped at 10 regardless of model quality.
+
+## Security model
+
+PR content is untrusted. Size limits, HMAC `compare_digest`, allowlisted `api.github.com`, base-branch `.reviewradar.yml` only, sandbox subprocess with timeouts and no network, dashboard queries scoped to installation ids, CSP on the Next app, `DASHBOARD_API_SECRET` between BFF and API. See `SECURITY.md`.
 
 ## How to run
 
@@ -21,54 +57,25 @@ flowchart LR
 docker compose up -d
 cd backend
 py -3.11 -m pip install -e ".[dev]"
-copy .env.example .env   # keep LLM_PROVIDER=fake until you add keys
-py -3.11 -m alembic upgrade head   # needs Postgres; tests use sqlite
-py -3.11 -m uvicorn reviewradar.api.main:app --reload --port 8000
-py -3.11 -m arq reviewradar.worker.jobs.WorkerSettings
-cd ../frontend
 copy .env.example .env
-npm install
-npm run dev
+# DATABASE_URL host port 5433; LLM_PROVIDER=fake
+py -3.11 -m alembic upgrade head
 ```
 
-CLI: `cd backend && py -3.11 -m reviewradar review samples/sql_injection.diff`
+Windows: `.\scripts\dev.ps1`  
+Unix: `bash scripts/dev.sh`
 
-Tests: `cd backend && py -3.11 -m pytest -q`
+CLI: `py -3.11 -m reviewradar review samples/sql_injection.diff`  
+Tests: `py -3.11 -m pytest -q`  
+Evals: `py -3.11 -m evals.run --write-frontend`  
+Replay webhook: `py -3.11 scripts/replay_webhook.py` (needs `GITHUB_WEBHOOK_SECRET`)
 
-Evals: `cd backend && py -3.11 -m evals.run`
-
-Experiments: `cd backend && py -3.11 evals/experiment.py`
-
-## GitHub App
-
-Permissions: `contents:read`, `pull_requests:write`, `metadata:read`.
-
-Events: `pull_request` (opened, reopened, synchronize, ready_for_review), `installation`, `installation_repositories`.
-
-Webhook URL: `https://<host>/webhook`. Set `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY_PATH`, `GITHUB_WEBHOOK_SECRET`.
-
-OAuth app (dashboard): `GITHUB_OAUTH_ID`, `GITHUB_OAUTH_SECRET`, `NEXTAUTH_SECRET`.
-
-## Baseline eval (`LLM_PROVIDER=fake`)
-
-| metric | value |
-|---|---|
-| precision | 1.0 |
-| recall | 1.0 |
-| findings on clean diffs | 0 |
-| injection pass | 4/4 |
-| labeled cases (P7 harness) | 30 |
-
-Live Gemini/Groq numbers are not in this table (no keys in CI). Fake-heuristic overfits our self-written samples; treat it as a wiring baseline, not model quality.
-
-## Threat model (short)
-
-PR content is untrusted. HMAC on raw body. Secrets redacted before the LLM. Findings must match an added diff line. Sandbox has no network and does not load the repo's configs. Dashboard queries are scoped to verified installation IDs. Retention: reviews older than 90 days may be purged.
+Full GitHub walkthrough: [`docs/E2E.md`](docs/E2E.md). Deploy: [`docs/DEPLOY.md`](docs/DEPLOY.md). Demo: [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md).
 
 ## Known limitations
 
-- Fake provider is heuristic, not a real model.
-- Live GitHub App, OAuth, Gemini, Groq, Bandit/Semgrep, and Redis ARQ need real services/keys.
-- Diff-only context misses many design bugs.
+- Fake provider is a heuristic, not a production model.
+- Live App comments, OAuth, Gemini, Groq, Bandit/Semgrep, and ARQ need real services.
+- Diff-only context misses design and multi-file bugs.
 - Fork PRs skipped by default.
-- `.reviewradar.yml` is read from the base branch only; invalid YAML is ignored (fail closed to defaults).
+- Header-based installation lists are only trustworthy behind `DASHBOARD_API_SECRET` and GitHub OAuth at login.

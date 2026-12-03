@@ -8,7 +8,7 @@ from reviewradar.config import get_settings
 from reviewradar.diff.parser import DiffFile, added_line_map
 from reviewradar.llm.base import get_provider
 from reviewradar.review.prompts import DELIM_CLOSE, DELIM_OPEN, _escape_untrusted
-from reviewradar.review.schema import Finding, JSON_SCHEMA
+from reviewradar.review.schema import Finding
 
 VERIFY_SYSTEM = """You verify code-review findings. For each candidate, keep it only if it is a real issue
 and you can quote the proving ADDED line. Drop nits and anything you cannot prove from the diff.

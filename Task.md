@@ -1,7 +1,7 @@
 # Task.md
 
 ## Current State
-Public landing rebuilt (dashboard routes unchanged). Auth still required for /overview. Magic UI-style components live in `frontend/src/components/magicui/`. Benchmark section reads `frontend/src/data/benchmark.json`. Playwright landing shots in `frontend/docs/screenshots/landing/`.
+Public landing includes a “signal funnel” visual in the problem section (PRs converging through a radar into two notes). Dashboard routes unchanged. Auth still required for /overview.
 
 ### Dashboard data (after Step 2)
 

@@ -1,11 +1,14 @@
 from __future__ import annotations
 
+import hmac
 import time
 from dataclasses import dataclass
 
 from fastapi import Header, HTTPException, Request
 
-# github_id -> allowed installation ids (tests / cached GitHub result)
+from reviewradar.config import get_settings
+
+# github_id -> allowed installation ids (GitHub result cached at login; TTL 60s)
 _cache: dict[int, tuple[float, set[int]]] = {}
 TTL = 60.0
 
@@ -42,8 +45,14 @@ async def get_principal(
     x_github_login: str = Header(default="dev", alias="X-Github-Login"),
     x_installations: str = Header(default="", alias="X-Installations"),
 ) -> Principal:
-    # Dashboard sends verified GitHub identity headers from the BFF; never trust resource IDs in the URL alone.
-    if x_github_id is None:
+    # BFF (Next.js) sends identity after OAuth. Resource IDs in the URL are not enough.
+    secret = get_settings().dashboard_api_secret
+    if secret:
+        auth = request.headers.get("authorization") or ""
+        expected = "Bearer " + secret
+        if len(auth) != len(expected) or not hmac.compare_digest(auth, expected):
+            raise HTTPException(status_code=401, detail="unauthenticated")
+    if x_github_id is None or x_github_id <= 0:
         raise HTTPException(status_code=401, detail="unauthenticated")
     parsed = {int(x) for x in x_installations.split(",") if x.strip().isdigit()}
     cached = cached_installations(x_github_id)

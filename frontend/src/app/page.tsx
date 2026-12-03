@@ -33,6 +33,7 @@ import { SeverityBadge } from "@/components/status-pill";
 import { HowItWorks } from "@/components/landing/how-it-works";
 import { NoisyCompare } from "@/components/landing/noisy-compare";
 import { PrReviewLoop } from "@/components/landing/pr-review-loop";
+import { SignalFunnel } from "@/components/landing/signal-funnel";
 import { BenchChart, DashboardPreview } from "@/components/landing/lazy";
 
 const STACK = ["GitHub", "Python 3.11", "FastAPI", "PostgreSQL", "Redis", "Next.js 15"];
@@ -106,6 +107,7 @@ export default async function LandingPage() {
               ReviewRadar is built for precision over volume. Cap is ten comments. Silence if the added lines look fine.
             </p>
           </BlurFade>
+          <SignalFunnel />
           <div className="mt-10 grid gap-4 md:grid-cols-3">
             {[
               [Volume2, "Alert fatigue", "Generic bots dump dozens of notes. Teams stop reading."],

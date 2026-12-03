@@ -11,11 +11,16 @@ from reviewradar.worker.budget import allow_spend
 
 def _seed():
     db = session_factory()()
-    db.add(Installation(id=1, account_login="acme"))
-    db.add(Installation(id=2, account_login="other"))
-    db.add(Repository(id=1, installation_id=1, github_id=11, full_name="acme/app"))
-    db.add(Review(id=10, installation_id=1, pull_request_id=1, repository_id=1, status="completed"))
-    db.add(Review(id=20, installation_id=2, pull_request_id=2, repository_id=2, status="completed"))
+    if db.get(Installation, 1) is None:
+        db.add(Installation(id=1, account_login="acme"))
+    if db.get(Installation, 2) is None:
+        db.add(Installation(id=2, account_login="other"))
+    if db.get(Repository, 1) is None:
+        db.add(Repository(id=1, installation_id=1, github_id=11, full_name="acme/app"))
+    if db.get(Review, 10) is None:
+        db.add(Review(id=10, installation_id=1, pull_request_id=1, repository_id=1, status="completed"))
+    if db.get(Review, 20) is None:
+        db.add(Review(id=20, installation_id=2, pull_request_id=2, repository_id=2, status="completed"))
     try:
         db.commit()
     except Exception:
@@ -31,6 +36,85 @@ def test_user_a_cannot_read_user_b_review():
         headers={"X-Github-Id": "1", "X-Installations": "1"},
     )
     assert r.status_code in {403, 404}
+
+
+def test_user_a_cannot_read_other_settings():
+    _seed()
+    client = TestClient(app)
+    r = client.get(
+        "/api/repos/1/settings",
+        params={"installation_id": 2},
+        headers={"X-Github-Id": "1", "X-Installations": "1"},
+    )
+    assert r.status_code in {403, 404}
+
+
+def test_user_a_cannot_purge_other_install():
+    _seed()
+    client = TestClient(app)
+    r = client.post(
+        "/api/installations/2/purge",
+        headers={"X-Github-Id": "1", "X-Installations": "1"},
+    )
+    assert r.status_code in {403, 404}
+
+
+def test_reviews_list_is_paginated_object():
+    _seed()
+    client = TestClient(app)
+    r = client.get(
+        "/api/reviews",
+        params={"installation_id": 1},
+        headers={"X-Github-Id": "1", "X-Installations": "1"},
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert "items" in body and "total" in body
+    assert all(item["installation_id"] == 1 for item in body["items"])
+
+
+def test_dashboard_secret_required_when_set(monkeypatch):
+    from reviewradar.config import get_settings
+
+    monkeypatch.setenv("DASHBOARD_API_SECRET", "unit-test-secret")
+    get_settings.cache_clear()
+    try:
+        _seed()
+        client = TestClient(app)
+        denied = client.get(
+            "/api/reviews",
+            params={"installation_id": 1},
+            headers={"X-Github-Id": "1", "X-Installations": "1"},
+        )
+        assert denied.status_code == 401
+        ok = client.get(
+            "/api/reviews",
+            params={"installation_id": 1},
+            headers={
+                "X-Github-Id": "1",
+                "X-Installations": "1",
+                "Authorization": "Bearer unit-test-secret",
+            },
+        )
+        assert ok.status_code == 200
+    finally:
+        monkeypatch.delenv("DASHBOARD_API_SECRET", raising=False)
+        get_settings.cache_clear()
+
+
+def test_github_id_zero_is_unauthenticated():
+    client = TestClient(app)
+    r = client.get("/api/reviews", params={"installation_id": 1}, headers={"X-Github-Id": "0"})
+    assert r.status_code == 401
+
+
+def test_installations_are_scoped():
+    _seed()
+    client = TestClient(app)
+    r = client.get("/api/installations", headers={"X-Github-Id": "1", "X-Installations": "1"})
+    assert r.status_code == 200
+    ids = {row["id"] for row in r.json()}
+    assert ids == {1}
 
 
 def test_user_a_can_read_own_review():
