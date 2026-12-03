@@ -1,38 +1,30 @@
 # Task.md
 
 ## Current State
-- Phases 1–8 implemented in `backend/` + `frontend/` with `LLM_PROVIDER=fake`.
-- pytest covering parser, webhook, access isolation, sandbox, skip rules.
-- Needs real keys for live LLM, GitHub App, OAuth (see README).
+Public landing rebuilt (dashboard routes unchanged). Auth still required for /overview. Magic UI-style components live in `frontend/src/components/magicui/`. Benchmark section reads `frontend/src/data/benchmark.json`. Playwright landing shots in `frontend/docs/screenshots/landing/`.
 
-## Phase 1 — CLI POC
-- [x] Parser, filter, Provider, redact, prompt, schema, postprocess, CLI, samples, evals
-**Exit:** CLI + pytest + evals green with fake provider.
+### Dashboard data (after Step 2)
 
-## Phase 2+3 — GitHub App + comments
-- [x] Webhook HMAC/size/allowlist/idempotency; one COMMENT review (inline + summary)
-**Exit:** unsigned/replayed payloads rejected; comments only on validated added lines.
+| Page | Data source |
+| Landing | `frontend/src/data/benchmark.json` from `evals.run --write-frontend` |
+| Login | Auth.js GitHub OAuth |
+| Overview | `GET /api/stats` + `GET /api/reviews` (seed if `NEXT_PUBLIC_USE_SEED=true`) |
+| Reviews | `GET /api/reviews` |
+| Review detail | `GET /api/reviews/{id}`; feedback `POST /api/findings/{id}/feedback` via BFF |
+| Repos | `GET /api/repos`; enable `PATCH /api/repos/{id}` via BFF |
+| Settings | `GET/PUT /api/repos/{id}/settings`; purge `POST /api/installations/{id}/purge` via BFF |
 
-## Phase 4 — Queue + reliability
-- [x] ARQ settings, debounce/lock helpers, budgets, skip/stale SHA, job statuses
-**Exit:** duplicate delivery → one enqueue; kill switch and budget skip.
+### Backend routes
+**Used:** `/health`, `/ready`, `/webhook`, `/api/installations`, `/api/repos`, `/api/reviews`, `/api/reviews/{id}`, `/api/findings/{id}/feedback`, `/api/stats`, `/api/repos/{id}/settings`, `/api/installations/{id}/purge`.
 
-## Phase 5 — DB + dashboard API
-- [x] SQLAlchemy/Alembic; scoped `/api/*`; purge on uninstall
-**Exit:** user A cannot read user B.
+## Phase 1–8 + Frontend
+- [x] As previously completed.
 
-## Phase 6 — Quality
-- [x] Constrained Bandit/Semgrep runner; Tree-sitter context; verify pass
-**Exit:** tool output treated untrusted; path traversal rejected.
-
-## Phase 7 — Benchmark
-- [x] 30+ labeled cases; experiment harness
-**Exit:** numbers recorded; limitations stated.
-
-## Phase 8 — Config + deploy
-- [x] `.reviewradar.yml` from BASE; Docker; GHA; gitleaks
-**Exit:** CI defined without live keys.
-
-## Frontend
-- [x] Landing, login, repos, overview, history, detail, settings; seed + API swap in `api.ts`
-**Exit:** isolation test + loading/error states.
+## Finish (this run)
+- [x] Step 1 audit
+- [x] Step 2 connect dashboard
+- [x] Step 3 E2E local (docs, replay script, Playwright live spec)
+- [x] Step 4 eval JSON
+- [x] Step 5 production docs/CI/Docker
+- [x] Step 6 polish docs (screenshots via Playwright visual spec)
+- [x] Public landing marketing rebuild (Magic UI copies, eval JSON only, dashboard pages untouched)

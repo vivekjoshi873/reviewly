@@ -2,32 +2,174 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --accent: #2563eb;
-  --canvas: #fafafa;
-  --ink: #18181b;
-  --muted: #71717a;
-  --line: #e4e4e7;
-  --card: #ffffff;
-  --font-sans: "Geist", ui-sans-serif, system-ui;
-  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular;
+@layer base {
+  :root {
+    --background: 40 11% 97%;
+    --foreground: 220 11% 9%;
+    --card: 0 0% 100%;
+    --card-foreground: 220 11% 9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 11% 9%;
+    --primary: 158 84% 34%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 40 10% 94%;
+    --secondary-foreground: 220 11% 9%;
+    --muted: 40 8% 94%;
+    --muted-foreground: 215 9% 46%;
+    --accent: 158 30% 94%;
+    --accent-foreground: 158 84% 24%;
+    --destructive: 4 74% 40%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 40 8% 89%;
+    --input: 40 8% 89%;
+    --ring: 158 84% 34%;
+    --radius: 0.5rem;
+    --chart-1: 158 84% 34%;
+    --chart-2: 38 92% 50%;
+    --chart-3: 215 9% 46%;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 220 11% 9%;
+    --sidebar-border: 40 8% 89%;
+    --critical: 4 74% 40%;
+    --warning: 32 81% 37%;
+    --suggestion: 215 9% 46%;
+    --glow: 158 84% 34%;
+    --diff-add: 152 60% 95%;
+    --diff-del: 4 80% 96%;
+  }
+
+  .dark {
+    --background: 220 13% 5%;
+    --foreground: 210 20% 94%;
+    --card: 220 12% 8%;
+    --card-foreground: 210 20% 94%;
+    --popover: 220 12% 8%;
+    --popover-foreground: 210 20% 94%;
+    --primary: 152 68% 55%;
+    --primary-foreground: 220 13% 5%;
+    --secondary: 220 12% 11%;
+    --secondary-foreground: 210 20% 94%;
+    --muted: 220 10% 13%;
+    --muted-foreground: 215 8% 58%;
+    --accent: 152 30% 14%;
+    --accent-foreground: 152 68% 70%;
+    --destructive: 4 84% 68%;
+    --destructive-foreground: 220 13% 5%;
+    --border: 220 10% 16%;
+    --input: 220 10% 16%;
+    --ring: 152 68% 55%;
+    --chart-1: 152 68% 55%;
+    --chart-2: 38 90% 65%;
+    --chart-3: 215 8% 58%;
+    --sidebar-background: 220 12% 8%;
+    --sidebar-foreground: 210 20% 94%;
+    --sidebar-border: 220 10% 16%;
+    --critical: 4 84% 68%;
+    --warning: 38 90% 65%;
+    --suggestion: 215 10% 65%;
+    --glow: 152 68% 55%;
+    --diff-add: 152 40% 12%;
+    --diff-del: 4 40% 14%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html,
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  body {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
 }
 
-.dark {
-  --canvas: #09090b;
-  --ink: #fafafa;
-  --muted: #a1a1aa;
-  --line: #27272a;
-  --card: #18181b;
+.tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
 }
 
-html,
-body {
-  background: var(--canvas);
-  color: var(--ink);
+.card {
+  @apply rounded-lg border border-border bg-card text-card-foreground shadow-sm;
 }
 
-*:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -40px;
+  z-index: 80;
+  border-radius: var(--radius);
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  padding: 8px 12px;
+}
+.skip-link:focus {
+  top: 12px;
+}
+
+.radar-sweep {
+  transform-origin: 50% 50%;
+  animation: sweep 8s linear infinite;
+}
+
+@keyframes beam-spin {
+  to {
+    --beam-angle: 360deg;
+  }
+}
+
+@property --beam-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes sweep {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.pulse-dot {
+  animation: pulse-dot 1.6s ease-out infinite;
+}
+
+.aurora {
+  background:
+    radial-gradient(800px circle at 20% -10%, hsl(var(--primary) / 0.18), transparent 50%),
+    radial-gradient(600px circle at 90% 10%, hsl(var(--glow) / 0.12), transparent 45%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .radar-sweep,
+  .pulse-dot,
+  .aurora {
+    animation: none;
+  }
 }

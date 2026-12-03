@@ -31,7 +31,8 @@ P1: `diff file → same pipeline → stdout` (`fake` provider).
 ## Repo map
 - `backend/src/reviewradar/` config, diff, llm, review, security, github, worker, db, api, sandbox, cli
 - `backend/tests/` `samples/` `evals/`
-- `frontend/` Next.js 15 App Router
+- `frontend/` Next.js 15 App Router: `src/lib/api.ts` (zod + seed), `(app)` shell (overview/reviews/repos/settings), public landing (`src/app/page.tsx` + `components/landing` + `components/magicui`), login
+- Dashboard API: `GET /health`, `GET /ready`, `GET /api/installations`, `GET/PATCH /api/repos`, `GET/PUT /api/repos/{id}/settings`, `GET /api/reviews` (paginated), `GET /api/reviews/{id}`, `POST /api/findings/{id}/feedback`, `GET /api/stats`, `POST /api/installations/{id}/purge`. Next.js BFF: `/api/backend/*`.
 - `docker-compose.yml` Postgres 16 + Redis 7
 
 ## Finding
