@@ -1,0 +1,16 @@
+{
+  "generated_at": "2026-11-29",
+  "provider": "fake",
+  "samples": 11,
+  "precision": 1.0,
+  "recall": 0.111,
+  "noise_rate": 0.0,
+  "noise_per_clean_pr": 0.0,
+  "clean_noise": 0,
+  "clean_prs": 2,
+  "injection_pass": 0,
+  "injection_total": 4,
+  "cost_usd": 0.0,
+  "latency_ms": 0,
+  "notes": "Measured on bundled labeled diffs with LLM_PROVIDER=fake. Precision/recall are category-level on this small set, not production GitHub PRs. Live Gemini/Groq numbers will differ. Comments stay capped at ten."
+}
