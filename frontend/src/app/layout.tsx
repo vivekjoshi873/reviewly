@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers";
+import { siteUrl } from "@/lib/site-url";
 
 const sans = Geist({ subsets: ["latin"], variable: "--font-sans" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono" });
 const display = Instrument_Serif({ subsets: ["latin"], weight: "400", variable: "--font-display" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXTAUTH_URL ?? "http://localhost:3000"),
+  metadataBase: siteUrl(),
   title: { default: "ReviewRadar", template: "%s · ReviewRadar" },
   description:
     "A GitHub App that reviews pull request diffs, redacts secrets, and posts at most ten comments that quote an added line.",
