@@ -30,6 +30,13 @@ frontend/coverage/
 frontend/test-results/
 frontend/playwright-report/
 
+# local agent / planning docs (keep on disk, do not push)
+AGENTS.md
+Architecture.md
+DECISIONS.md
+SECURITY.md
+Task.md
+
 # misc
 .DS_Store
 *.log
