@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 export function CommandPalette() {
   const [open, setOpen] = useState(false);
   const router = useRouter();
-  const { setTheme, resolvedTheme } = useTheme();
+  const { setTheme } = useTheme();
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -58,7 +58,11 @@ export function CommandPalette() {
             <Command.Group heading="Theme" className="px-1 py-1 text-12 text-muted-foreground">
               <Command.Item
                 onSelect={() => {
-                  setTheme(resolvedTheme === "dark" ? "light" : "dark");
+                  const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+                  document.documentElement.setAttribute("data-theme", next);
+                  document.documentElement.style.colorScheme = next;
+                  localStorage.setItem("theme", next);
+                  setTheme(next);
                   setOpen(false);
                 }}
                 className="cursor-pointer rounded-md px-3 py-2 aria-selected:bg-secondary"

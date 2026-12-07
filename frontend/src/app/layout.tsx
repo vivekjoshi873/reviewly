@@ -23,8 +23,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`dark ${sans.variable} ${mono.variable} ${display.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${sans.variable} ${mono.variable} ${display.variable}`} suppressHydrationWarning>
       <body className="min-h-screen bg-bg font-sans text-ink antialiased">
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem("theme")||"dark";var el=document.documentElement;el.setAttribute("data-theme",t);el.style.colorScheme=t;}catch(e){}})();document.addEventListener("click",function(e){var n=e.target&&e.target.closest&&e.target.closest("[data-theme-toggle]");if(!n)return;var el=document.documentElement;var next=el.getAttribute("data-theme")==="light"?"dark":"light";el.setAttribute("data-theme",next);el.style.colorScheme=next;try{localStorage.setItem("theme",next);}catch(err){}window.dispatchEvent(new Event("rr-theme"));});`,
+          }}
+        />
         <a href="#content" className="skip-link">
           Skip to content
         </a>

@@ -25,5 +25,7 @@ export function installationIdFromHeaders(headers: HeadersInit): number {
 }
 
 export function installUrl() {
-  return process.env.NEXT_PUBLIC_GITHUB_APP_INSTALL_URL ?? "/login";
+  const raw = (process.env.NEXT_PUBLIC_GITHUB_APP_INSTALL_URL ?? "").trim();
+  if (raw.startsWith("http://") || raw.startsWith("https://")) return raw;
+  return "https://github.com/settings/apps";
 }

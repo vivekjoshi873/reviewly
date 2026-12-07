@@ -2,6 +2,7 @@ import { RadarMark } from "@/components/radar-mark";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { signIn } from "@/auth";
+import { safeNext } from "@/lib/safe-next";
 import Link from "next/link";
 
 function githubOAuthReady() {
@@ -11,8 +12,14 @@ function githubOAuthReady() {
   return Boolean(secret && id && key);
 }
 
-export default function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ from?: string }>;
+}) {
+  const next = safeNext((await searchParams).from);
   const oauth = githubOAuthReady();
+  const afterInstall = next === "/repos";
 
   return (
     <main id="content" className="relative flex min-h-screen flex-col items-center justify-center px-4">
@@ -22,8 +29,9 @@ export default function LoginPage() {
           <RadarMark className="h-12 w-12 text-primary" />
           <CardTitle className="text-20">Sign in to ReviewRadar</CardTitle>
           <CardDescription>
-            GitHub OAuth only. The dashboard is not available until you sign in. No GitHub token is stored in the
-            browser.
+            {afterInstall
+              ? "GitHub App installed. Sign in to open the repositories you selected."
+              : "GitHub OAuth only. The dashboard is not available until you sign in. No GitHub token is stored in the browser."}
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col items-center gap-4">
@@ -31,7 +39,7 @@ export default function LoginPage() {
             <form
               action={async () => {
                 "use server";
-                await signIn("github", { redirectTo: "/overview" });
+                await signIn("github", { redirectTo: next });
               }}
             >
               <Button type="submit">Continue with GitHub</Button>

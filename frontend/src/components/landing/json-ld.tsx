@@ -1,5 +1,3 @@
-import Script from "next/script";
-
 const DATA = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
@@ -12,9 +10,5 @@ const DATA = {
 };
 
 export function JsonLd() {
-  return (
-    <Script id="software-ld" type="application/ld+json">
-      {JSON.stringify(DATA)}
-    </Script>
-  );
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(DATA) }} />;
 }

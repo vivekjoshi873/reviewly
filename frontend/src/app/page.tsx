@@ -66,7 +66,7 @@ export default async function LandingPage() {
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Button asChild size="lg">
-                  <a href={install} rel="noopener noreferrer">
+                  <a href={install} target="_blank" rel="noopener noreferrer">
                     Install on GitHub
                   </a>
                 </Button>
@@ -322,7 +322,7 @@ export default async function LandingPage() {
             <p className="text-zinc-500"># then open a pull request on an installed repo</p>
           </Terminal>
           <Button asChild size="lg" className="mt-8">
-            <a href={install} rel="noopener noreferrer">
+            <a href={install} target="_blank" rel="noopener noreferrer">
               Install on GitHub
             </a>
           </Button>
@@ -372,7 +372,7 @@ export default async function LandingPage() {
             <h2 className="font-display text-28 md:text-40">Stay quiet until the diff is wrong.</h2>
             <BorderBeam className="mx-auto mt-8 inline-block">
               <Button asChild size="lg" className="rounded-xl">
-                <a href={install} rel="noopener noreferrer">
+                <a href={install} target="_blank" rel="noopener noreferrer">
                   Install on GitHub
                 </a>
               </Button>

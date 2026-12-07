@@ -87,7 +87,9 @@ export function ReviewsTable({
       {
         id: "when",
         header: "When",
-        cell: ({ row }) => timeAgo(row.original.ended_at ?? row.original.started_at),
+        cell: ({ row }) => (
+          <span suppressHydrationWarning>{timeAgo(row.original.ended_at ?? row.original.started_at)}</span>
+        ),
       },
     ],
     [],
@@ -163,7 +165,7 @@ export function ReviewsTable({
                 <p className="text-14">{r.title}</p>
                 <StatusPill status={r.status} />
               </div>
-              <p className="mt-1 text-12 text-muted-foreground">
+              <p className="mt-1 text-12 text-muted-foreground" suppressHydrationWarning>
                 {r.repo} · {r.author} · {timeAgo(r.ended_at ?? r.started_at)}
               </p>
             </Card>

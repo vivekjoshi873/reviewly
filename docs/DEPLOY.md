@@ -20,6 +20,8 @@ Do not put `GEMINI_API_KEY`, webhook secrets, or the App private key in Vercel u
 
 GitHub OAuth callback: `https://<frontend>/api/auth/callback/github`.
 
+GitHub App Setup URL: `https://<frontend>/installed`. Enable redirect on update so choosing repositories returns to the dashboard login.
+
 ## Backend + worker + Postgres + Redis (Railway or Render)
 
 Run **two** processes from `backend/Dockerfile`:

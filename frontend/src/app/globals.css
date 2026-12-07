@@ -38,7 +38,7 @@
     --diff-del: 4 80% 96%;
   }
 
-  .dark {
+  :is(.dark, [data-theme="dark"]) {
     --background: 220 13% 5%;
     --foreground: 210 20% 94%;
     --card: 220 12% 8%;

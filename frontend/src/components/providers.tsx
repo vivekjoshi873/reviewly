@@ -2,10 +2,18 @@
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SessionProvider } from "next-auth/react";
-import { ThemeProvider } from "next-themes";
+import { ThemeProvider, useTheme } from "next-themes";
 import { Toaster } from "sonner";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { TooltipProvider } from "@/components/ui/tooltip";
+
+function ToastHost() {
+  const [mounted, setMounted] = useState(false);
+  const { resolvedTheme } = useTheme();
+  useEffect(() => setMounted(true), []);
+  if (!mounted) return null;
+  return <Toaster theme={resolvedTheme === "light" ? "light" : "dark"} richColors={false} />;
+}
 
 export function Providers({ children }: { children: ReactNode }) {
   const [client] = useState(
@@ -18,11 +26,11 @@ export function Providers({ children }: { children: ReactNode }) {
   );
   return (
     <SessionProvider refetchInterval={0} refetchOnWindowFocus={false}>
-      <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange>
+      <ThemeProvider attribute="data-theme" defaultTheme="dark" enableSystem={false} disableTransitionOnChange>
         <QueryClientProvider client={client}>
           <TooltipProvider delayDuration={200}>
             {children}
-            <Toaster theme="system" richColors={false} />
+            <ToastHost />
           </TooltipProvider>
         </QueryClientProvider>
       </ThemeProvider>

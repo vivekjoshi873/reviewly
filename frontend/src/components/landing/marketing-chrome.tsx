@@ -20,9 +20,11 @@ const LINKS = [
 export function MarketingHeader({ githubHref, installHref }: { githubHref: string; installHref: string }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [themeReady, setThemeReady] = useState(false);
   const { resolvedTheme, setTheme } = useTheme();
 
   useEffect(() => {
+    setThemeReady(true);
     const onScroll = () => setScrolled(window.scrollY > 12);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -66,15 +68,23 @@ export function MarketingHeader({ githubHref, installHref }: { githubHref: strin
             size="icon"
             variant="ghost"
             aria-label="Toggle theme"
-            onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+            data-theme-toggle=""
+            onClick={(e) => {
+              e.stopPropagation();
+              const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+              document.documentElement.setAttribute("data-theme", next);
+              document.documentElement.style.colorScheme = next;
+              localStorage.setItem("theme", next);
+              setTheme(next);
+            }}
           >
-            {resolvedTheme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            {!themeReady || resolvedTheme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </Button>
           <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex">
             <Link href="/login">Log in</Link>
           </Button>
           <Button asChild size="sm">
-            <a href={installHref} rel="noopener noreferrer">
+            <a href={installHref} target="_blank" rel="noopener noreferrer">
               Install on GitHub
             </a>
           </Button>

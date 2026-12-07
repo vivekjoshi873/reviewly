@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-const PUBLIC = new Set(["/", "/login", "/unauthorized"]);
+const PUBLIC = new Set(["/", "/login", "/unauthorized", "/installed"]);
 
 export function middleware(req: NextRequest) {
   if (req.nextUrl.pathname.startsWith("/api/auth/callback/github") && req.nextUrl.searchParams.has("iss")) {

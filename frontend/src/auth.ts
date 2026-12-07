@@ -1,4 +1,4 @@
-import NextAuth from "next-auth";
+import NextAuth, { type NextAuthConfig } from "next-auth";
 import GitHub from "next-auth/providers/github";
 
 async function installationsForToken(token: string): Promise<number[]> {
@@ -15,18 +15,17 @@ async function installationsForToken(token: string): Promise<number[]> {
   return (data.installations ?? []).map((i) => Number(i.id)).filter(Boolean);
 }
 
-export const { handlers, signIn, signOut, auth } = NextAuth({
+export const authConfig: NextAuthConfig = {
   secret: process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET,
   providers: [
     GitHub({
       clientId: process.env.GITHUB_OAUTH_ID ?? "",
       clientSecret: process.env.GITHUB_OAUTH_SECRET ?? "",
-      issuer: "https://github.com/login/oauth",
       authorization: { params: { scope: "read:user user:email" } },
     }),
   ],
   trustHost: true,
-  session: { strategy: "jwt" },
+  session: { strategy: "jwt" as const },
   cookies: {
     sessionToken: {
       options: {
@@ -59,4 +58,6 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       return session;
     },
   },
-});
+};
+
+export const { handlers, signIn, signOut, auth } = NextAuth(authConfig);

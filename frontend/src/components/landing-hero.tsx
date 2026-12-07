@@ -4,7 +4,11 @@ import Link from "next/link";
 import { PrCommentCard } from "@/components/pr-comment-card";
 import { RadarMark } from "@/components/radar-mark";
 import { SpotlightCard } from "@/components/bits/spotlight-card";
-const installUrl = process.env.NEXT_PUBLIC_GITHUB_APP_INSTALL_URL ?? "/login";
+const installRaw = (process.env.NEXT_PUBLIC_GITHUB_APP_INSTALL_URL ?? "").trim();
+const installUrl =
+  installRaw.startsWith("http://") || installRaw.startsWith("https://")
+    ? installRaw
+    : "https://github.com/settings/apps";
 
 const STEPS = [
   ["Diff in", "HMAC-verified pull_request events. Drafts, bots, and closed PRs are skipped."],
@@ -25,7 +29,7 @@ export function LandingHero() {
               A GitHub App that reads the pull request diff, redacts secrets, and posts at most ten comments that quote a real added line.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <a href={installUrl} className="rounded-md bg-primary px-4 py-2 text-14 font-medium text-primary-foreground">
+              <a href={installUrl} target="_blank" rel="noopener noreferrer" className="rounded-md bg-primary px-4 py-2 text-14 font-medium text-primary-foreground">
                 Install on GitHub
               </a>
               <Link href="/login" className="rounded-md border border-border bg-surface/70 px-4 py-2 text-14 backdrop-blur">

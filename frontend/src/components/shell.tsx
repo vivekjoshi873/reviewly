@@ -74,8 +74,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobile, setMobile] = useState(false);
   const [help, setHelp] = useState(false);
+  const [themeReady, setThemeReady] = useState(false);
 
   useEffect(() => {
+    setThemeReady(true);
     const stored = localStorage.getItem("rr-sidebar");
     if (stored === "1") setCollapsed(true);
   }, []);
@@ -125,10 +127,22 @@ export function Shell({ children }: { children: React.ReactNode }) {
               type="button"
               variant="ghost"
               className="w-full justify-start"
-              onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+              data-theme-toggle=""
               aria-label="Toggle theme"
+              onClick={(e) => {
+                e.stopPropagation();
+                const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+                document.documentElement.setAttribute("data-theme", next);
+                document.documentElement.style.colorScheme = next;
+                localStorage.setItem("theme", next);
+                setTheme(next);
+              }}
             >
-              {resolvedTheme === "dark" ? <Sun className="h-4 w-4" strokeWidth={1.5} /> : <Moon className="h-4 w-4" strokeWidth={1.5} />}
+              {!themeReady || resolvedTheme === "dark" ? (
+                <Sun className="h-4 w-4" strokeWidth={1.5} />
+              ) : (
+                <Moon className="h-4 w-4" strokeWidth={1.5} />
+              )}
               {!collapsed ? "Theme" : null}
             </Button>
             <Button type="button" variant="ghost" className="w-full justify-start" onClick={toggle} aria-label="Collapse sidebar">
