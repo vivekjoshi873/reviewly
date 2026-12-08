@@ -22,11 +22,11 @@ function readChoice(): ThemeChoice {
   } catch {
     /* private mode */
   }
-  return "system";
+  return "light";
 }
 
 export function LandingNav({ installHref }: { installHref: string }) {
-  const [choice, setChoice] = useState<ThemeChoice>("system");
+  const [choice, setChoice] = useState<ThemeChoice>("light");
   const [pastHero, setPastHero] = useState(false);
   const [open, setOpen] = useState(false);
   const [showScroll, setShowScroll] = useState(true);

@@ -12,7 +12,7 @@ function ToastHost() {
   const { resolvedTheme } = useTheme();
   useEffect(() => setMounted(true), []);
   if (!mounted) return null;
-  return <Toaster theme={resolvedTheme === "light" ? "light" : "dark"} richColors={false} />;
+  return <Toaster theme={resolvedTheme === "dark" ? "dark" : "light"} richColors={false} />;
 }
 
 export function Providers({ children }: { children: ReactNode }) {
@@ -26,7 +26,7 @@ export function Providers({ children }: { children: ReactNode }) {
   );
   return (
     <SessionProvider refetchInterval={0} refetchOnWindowFocus={false}>
-      <ThemeProvider attribute="data-theme" defaultTheme="system" enableSystem disableTransitionOnChange>
+      <ThemeProvider attribute="data-theme" defaultTheme="light" enableSystem={false} disableTransitionOnChange>
         <QueryClientProvider client={client}>
           <TooltipProvider delayDuration={200}>
             {children}

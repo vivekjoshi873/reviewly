@@ -9,7 +9,7 @@ export function DashboardPreview({ hasScreenshots }: { hasScreenshots: boolean }
   const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
-  const theme = mounted && resolvedTheme === "light" ? "light" : "dark";
+  const theme = mounted && resolvedTheme === "dark" ? "dark" : "light";
 
   return (
     <div className="origin-center transition duration-300 hover:-rotate-1 hover:scale-[1.01] motion-reduce:transform-none">
