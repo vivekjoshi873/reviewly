@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { signIn } from "@/auth";
 import { safeNext } from "@/lib/safe-next";
+import { BRAND } from "@/lib/brand";
 import Link from "next/link";
 
 function githubOAuthReady() {
@@ -27,7 +28,7 @@ export default async function LoginPage({
       <Card className="relative z-10 w-full max-w-sm p-2">
         <CardHeader className="items-center text-center">
           <RadarMark className="h-12 w-12 text-primary" />
-          <CardTitle className="text-20">Sign in to ReviewRadar</CardTitle>
+          <CardTitle className="text-20">Sign in to {BRAND}</CardTitle>
           <CardDescription>
             {afterInstall
               ? "GitHub App installed. Sign in to open the repositories you selected."

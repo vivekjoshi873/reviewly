@@ -29,6 +29,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import { BRAND } from "@/lib/brand";
 
 const CommandPalette = dynamic(() => import("@/components/command-palette").then((m) => m.CommandPalette), {
   ssr: false,
@@ -89,7 +90,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     });
   };
 
-  const crumb = NAV.find((n) => path.startsWith(n.href))?.label ?? "ReviewRadar";
+  const crumb = NAV.find((n) => path.startsWith(n.href))?.label ?? BRAND;
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -115,7 +116,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         >
           <Link href="/" className="flex items-center gap-2 px-3 py-4 text-primary">
             <RadarMark className="h-6 w-6" />
-            {!collapsed ? <span className="text-13 font-medium tracking-tight text-foreground">ReviewRadar</span> : null}
+            {!collapsed ? <span className="text-13 font-medium tracking-tight text-foreground">{BRAND}</span> : null}
           </Link>
           <p className={cn("px-3 pb-2 text-12 text-muted-foreground", collapsed && "sr-only")}>
             {session.data?.user?.login ? "signed in" : "workspace"}
@@ -127,16 +128,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
               type="button"
               variant="ghost"
               className="w-full justify-start"
-              data-theme-toggle=""
               aria-label="Toggle theme"
-              onClick={(e) => {
-                e.stopPropagation();
-                const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
-                document.documentElement.setAttribute("data-theme", next);
-                document.documentElement.style.colorScheme = next;
-                localStorage.setItem("theme", next);
-                setTheme(next);
-              }}
+              onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
             >
               {!themeReady || resolvedTheme === "dark" ? (
                 <Sun className="h-4 w-4" strokeWidth={1.5} />

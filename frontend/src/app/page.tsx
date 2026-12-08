@@ -15,13 +15,15 @@ import {
 } from "lucide-react";
 import benchmark from "@/data/benchmark.json";
 import { installUrl } from "@/lib/session";
-import { MarketingFooter, MarketingHeader } from "@/components/landing/marketing-chrome";
+import { MarketingFooter } from "@/components/landing/marketing-chrome";
+import { LandingHero } from "@/components/landing/landing-hero";
+import { LandingNav } from "@/components/landing/landing-nav";
+import { BRAND } from "@/lib/brand";
 import { JsonLd } from "@/components/landing/json-ld";
 import { YmlSample } from "@/components/landing/yml-sample";
 import { BlurFade } from "@/components/magicui/blur-fade";
 import { Marquee } from "@/components/magicui/marquee";
 import { NumberTicker } from "@/components/magicui/number-ticker";
-import { ShineBorder } from "@/components/magicui/shine-border";
 import { AnimatedGridPattern } from "@/components/magicui/animated-grid-pattern";
 import { BentoCard, BentoGrid } from "@/components/magicui/bento-grid";
 import { BorderBeam } from "@/components/magicui/border-beam";
@@ -32,7 +34,6 @@ import { RadarMark } from "@/components/radar-mark";
 import { SeverityBadge } from "@/components/status-pill";
 import { HowItWorks } from "@/components/landing/how-it-works";
 import { NoisyCompare } from "@/components/landing/noisy-compare";
-import { PrReviewLoop } from "@/components/landing/pr-review-loop";
 import { SignalFunnel } from "@/components/landing/signal-funnel";
 import { BenchChart, DashboardPreview } from "@/components/landing/lazy";
 
@@ -47,48 +48,9 @@ export default async function LandingPage() {
   return (
     <div className="min-h-screen bg-background">
       <JsonLd />
-      <MarketingHeader githubHref={github} installHref={install} />
+      <LandingNav installHref={install} />
       <main id="content">
-        <section className="relative overflow-hidden px-4 pb-20 pt-16 md:pt-24">
-          <div className="pointer-events-none absolute inset-0 opacity-70" aria-hidden>
-            <div className="aurora absolute inset-0" />
-            <RadarMark className="absolute -right-8 top-8 h-72 w-72 text-primary opacity-30" sweep />
-          </div>
-          <div className="relative mx-auto grid max-w-[1200px] items-center gap-12 lg:grid-cols-2">
-            <BlurFade>
-              <p className="text-12 font-medium uppercase tracking-[0.18em] text-primary">GitHub App · comment-only</p>
-              <h1 className="mt-4 max-w-xl font-display text-40 tracking-tight md:text-56 lg:text-[72px] lg:leading-[1.02]">
-                Reviews that stay quiet until a real added line is wrong.
-              </h1>
-              <p className="mt-4 max-w-md text-16 text-muted-foreground">
-                ReviewRadar reads the pull request diff, redacts secrets, and posts at most ten comments that quote an
-                added line.
-              </p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Button asChild size="lg">
-                  <a href={install} target="_blank" rel="noopener noreferrer">
-                    Install on GitHub
-                  </a>
-                </Button>
-                <Button asChild size="lg" variant="outline">
-                  <Link href="/login">Log in</Link>
-                </Button>
-              </div>
-              <ul className="mt-6 flex flex-wrap gap-2 text-12 text-muted-foreground">
-                {["Open source", "Works with GitHub", "Private by design"].map((t) => (
-                  <li key={t} className="rounded-full border border-border px-3 py-1">
-                    {t}
-                  </li>
-                ))}
-              </ul>
-            </BlurFade>
-            <BlurFade delay={0.1}>
-              <ShineBorder>
-                <PrReviewLoop />
-              </ShineBorder>
-            </BlurFade>
-          </div>
-        </section>
+        <LandingHero install={install} />
 
         <section aria-label="Stack" className="border-y border-border py-6">
           <Marquee>
@@ -104,10 +66,12 @@ export default async function LandingPage() {
           <BlurFade>
             <h2 className="font-display text-28 md:text-40">Noisy bots train people to skip comments.</h2>
             <p className="mt-3 max-w-xl text-16 text-muted-foreground">
-              ReviewRadar is built for precision over volume. Cap is ten comments. Silence if the added lines look fine.
+              {BRAND} is built for precision over volume. Cap is ten comments. Silence if the added lines look fine.
             </p>
           </BlurFade>
-          <SignalFunnel />
+          <div className="light-decor">
+            <SignalFunnel />
+          </div>
           <div className="mt-10 grid gap-4 md:grid-cols-3">
             {[
               [Volume2, "Alert fatigue", "Generic bots dump dozens of notes. Teams stop reading."],

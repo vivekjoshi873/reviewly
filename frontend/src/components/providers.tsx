@@ -26,7 +26,7 @@ export function Providers({ children }: { children: ReactNode }) {
   );
   return (
     <SessionProvider refetchInterval={0} refetchOnWindowFocus={false}>
-      <ThemeProvider attribute="data-theme" defaultTheme="dark" enableSystem={false} disableTransitionOnChange>
+      <ThemeProvider attribute="data-theme" defaultTheme="system" enableSystem disableTransitionOnChange>
         <QueryClientProvider client={client}>
           <TooltipProvider delayDuration={200}>
             {children}

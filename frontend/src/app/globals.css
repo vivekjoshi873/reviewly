@@ -4,72 +4,81 @@
 
 @layer base {
   :root {
-    --background: 40 11% 97%;
-    --foreground: 220 11% 9%;
+    --background: 40 33% 93%;
+    --foreground: 36 27% 7%;
     --card: 0 0% 100%;
-    --card-foreground: 220 11% 9%;
+    --card-foreground: 36 27% 7%;
     --popover: 0 0% 100%;
-    --popover-foreground: 220 11% 9%;
-    --primary: 158 84% 34%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 40 10% 94%;
-    --secondary-foreground: 220 11% 9%;
-    --muted: 40 8% 94%;
-    --muted-foreground: 215 9% 46%;
-    --accent: 158 30% 94%;
-    --accent-foreground: 158 84% 24%;
-    --destructive: 4 74% 40%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 40 8% 89%;
-    --input: 40 8% 89%;
-    --ring: 158 84% 34%;
-    --radius: 0.5rem;
-    --chart-1: 158 84% 34%;
-    --chart-2: 38 92% 50%;
-    --chart-3: 215 9% 46%;
+    --popover-foreground: 36 27% 7%;
+    --primary: 72 85% 68%;
+    --primary-foreground: 36 27% 7%;
+    --secondary: 40 24% 89%;
+    --secondary-foreground: 36 27% 7%;
+    --muted: 40 24% 89%;
+    --muted-foreground: 40 8% 40%;
+    --accent: 72 85% 68%;
+    --accent-foreground: 36 27% 7%;
+    --destructive: 10 100% 64%;
+    --destructive-foreground: 36 27% 7%;
+    --border: 40 24% 85%;
+    --input: 40 24% 85%;
+    --ring: 72 85% 68%;
+    --radius: 0.875rem;
+    --chart-1: 72 85% 68%;
+    --chart-2: 54 86% 69%;
+    --chart-3: 40 8% 40%;
     --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 220 11% 9%;
-    --sidebar-border: 40 8% 89%;
-    --critical: 4 74% 40%;
-    --warning: 32 81% 37%;
-    --suggestion: 215 9% 46%;
-    --glow: 158 84% 34%;
-    --diff-add: 152 60% 95%;
-    --diff-del: 4 80% 96%;
+    --sidebar-foreground: 36 27% 7%;
+    --sidebar-border: 40 24% 85%;
+    --critical: 10 100% 64%;
+    --warning: 54 86% 69%;
+    --suggestion: 203 78% 81%;
+    --glow: 72 85% 68%;
+    --diff-add: 140 70% 90%;
+    --diff-del: 10 100% 92%;
+    --poster-cobalt: #2f5bff;
+    --poster-sky: #a9d6f5;
+    --poster-sun: #f5e96b;
+    --poster-coral: #ff6b4a;
+    --poster-pink: #f7b6d2;
+    --poster-violet: #6b4bff;
+    --poster-mint: #b8f2c9;
+    --poster-ink: #17140f;
+    --poster-paper: #ffffff;
   }
 
   :is(.dark, [data-theme="dark"]) {
-    --background: 220 13% 5%;
-    --foreground: 210 20% 94%;
-    --card: 220 12% 8%;
-    --card-foreground: 210 20% 94%;
-    --popover: 220 12% 8%;
-    --popover-foreground: 210 20% 94%;
-    --primary: 152 68% 55%;
-    --primary-foreground: 220 13% 5%;
-    --secondary: 220 12% 11%;
-    --secondary-foreground: 210 20% 94%;
-    --muted: 220 10% 13%;
-    --muted-foreground: 215 8% 58%;
-    --accent: 152 30% 14%;
-    --accent-foreground: 152 68% 70%;
-    --destructive: 4 84% 68%;
-    --destructive-foreground: 220 13% 5%;
-    --border: 220 10% 16%;
-    --input: 220 10% 16%;
-    --ring: 152 68% 55%;
-    --chart-1: 152 68% 55%;
-    --chart-2: 38 90% 65%;
-    --chart-3: 215 8% 58%;
-    --sidebar-background: 220 12% 8%;
-    --sidebar-foreground: 210 20% 94%;
-    --sidebar-border: 220 10% 16%;
-    --critical: 4 84% 68%;
-    --warning: 38 90% 65%;
-    --suggestion: 215 10% 65%;
-    --glow: 152 68% 55%;
-    --diff-add: 152 40% 12%;
-    --diff-del: 4 40% 14%;
+    --background: 0 0% 0%;
+    --foreground: 60 9% 96%;
+    --card: 240 5% 4%;
+    --card-foreground: 60 9% 96%;
+    --popover: 240 5% 4%;
+    --popover-foreground: 60 9% 96%;
+    --primary: 72 85% 68%;
+    --primary-foreground: 36 27% 7%;
+    --secondary: 240 4% 8%;
+    --secondary-foreground: 60 9% 96%;
+    --muted: 240 4% 8%;
+    --muted-foreground: 240 2% 57%;
+    --accent: 72 85% 68%;
+    --accent-foreground: 36 27% 7%;
+    --destructive: 10 100% 64%;
+    --destructive-foreground: 36 27% 7%;
+    --border: 240 6% 13%;
+    --input: 240 6% 13%;
+    --ring: 72 85% 68%;
+    --chart-1: 72 85% 68%;
+    --chart-2: 60 9% 96%;
+    --chart-3: 240 2% 57%;
+    --sidebar-background: 0 0% 0%;
+    --sidebar-foreground: 60 9% 96%;
+    --sidebar-border: 240 6% 13%;
+    --critical: 10 100% 64%;
+    --warning: 54 86% 69%;
+    --suggestion: 203 20% 70%;
+    --glow: 72 85% 68%;
+    --diff-add: 140 20% 12%;
+    --diff-del: 10 30% 14%;
   }
 
   * {
@@ -100,6 +109,48 @@
 .tabular {
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum";
+}
+
+.hero-display {
+  font-family: var(--font-display), ui-sans-serif, system-ui;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 0.96;
+  font-size: clamp(44px, 9vw, 112px);
+}
+
+.eyebrow {
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+.poster {
+  border-radius: 12px;
+  box-shadow: 0 10px 24px rgb(23 20 15 / 0.12), 0 2px 6px rgb(23 20 15 / 0.08);
+}
+
+.poster-grain {
+  background-image: radial-gradient(rgb(23 20 15 / 0.18) 0.6px, transparent 0.6px);
+  background-size: 4px 4px;
+}
+
+:is(.dark, [data-theme="dark"]) .collage-layer,
+:is(.dark, [data-theme="dark"]) .light-decor {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .collage-card[data-mobile="0"] {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collage-card {
+    animation: none !important;
+  }
 }
 
 .card {

@@ -1,7 +1,9 @@
+import { BRAND } from "@/lib/brand";
+
 const DATA = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  name: "ReviewRadar",
+  name: BRAND,
   applicationCategory: "DeveloperApplication",
   operatingSystem: "Web",
   description:
@@ -10,5 +12,5 @@ const DATA = {
 };
 
 export function JsonLd() {
-  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(DATA) }} />;
+  return <script type="application/ld+json">{JSON.stringify(DATA)}</script>;
 }

@@ -8,6 +8,7 @@ import { RadarMark } from "@/components/radar-mark";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import { BRAND } from "@/lib/brand";
 
 const LINKS = [
   { href: "#how", label: "How it works" },
@@ -41,7 +42,7 @@ export function MarketingHeader({ githubHref, installHref }: { githubHref: strin
       <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-3 px-4 py-3">
         <Link href="/" className="flex items-center gap-2 text-primary">
           <RadarMark className="h-6 w-6" />
-          <span className="text-13 font-medium text-foreground">ReviewRadar</span>
+          <span className="text-13 font-medium text-foreground">{BRAND}</span>
         </Link>
         <nav className="hidden items-center gap-5 text-13 text-muted-foreground lg:flex" aria-label="Marketing">
           {LINKS.map((l) =>
@@ -120,7 +121,7 @@ export function MarketingFooter({ githubHref }: { githubHref: string }) {
       <div className="mx-auto grid max-w-[1200px] gap-8 px-4 py-12 sm:grid-cols-3">
         <div>
           <p className="flex items-center gap-2 text-13 font-medium">
-            <RadarMark className="h-5 w-5 text-primary" /> ReviewRadar
+            <RadarMark className="h-5 w-5 text-primary" /> {BRAND}
           </p>
           <p className="mt-2 text-13 text-muted-foreground">Quiet reviews for GitHub pull requests.</p>
         </div>
