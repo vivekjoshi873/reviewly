@@ -33,6 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#content" className="skip-link">
           Skip to content
         </a>
+        <script>{`document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("[data-theme-cycle]");if(!b)return;var next=document.documentElement.getAttribute("data-theme")==="light"?"dark":"light";var root=document.documentElement;root.setAttribute("data-theme",next);root.classList.toggle("dark",next==="dark");root.style.colorScheme=next;try{localStorage.setItem("theme",next)}catch(err){}b.textContent=next==="light"?"Light":"Dark";b.setAttribute("aria-label","Theme "+next);window.dispatchEvent(new Event("reviewradar-theme"));});`}</script>
         <Providers>{children}</Providers>
       </body>
     </html>

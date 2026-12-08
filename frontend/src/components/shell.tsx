@@ -129,7 +129,18 @@ export function Shell({ children }: { children: React.ReactNode }) {
               variant="ghost"
               className="w-full justify-start"
               aria-label="Toggle theme"
-              onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+              onClick={() => {
+                const next = resolvedTheme === "dark" ? "light" : "dark";
+                document.documentElement.setAttribute("data-theme", next);
+                document.documentElement.classList.toggle("dark", next === "dark");
+                document.documentElement.style.colorScheme = next;
+                try {
+                  localStorage.setItem("theme", next);
+                } catch {
+                  /* private mode */
+                }
+                setTheme(next);
+              }}
             >
               {!themeReady || resolvedTheme === "dark" ? (
                 <Sun className="h-4 w-4" strokeWidth={1.5} />

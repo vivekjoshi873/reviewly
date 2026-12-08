@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useTheme } from "next-themes";
 import { BRAND } from "@/lib/brand";
 import { RadarMark } from "@/components/radar-mark";
 
@@ -14,9 +13,20 @@ const LINKS = [
 ];
 
 const THEMES = ["system", "light", "dark"] as const;
+type ThemeChoice = (typeof THEMES)[number];
+
+function readChoice(): ThemeChoice {
+  try {
+    const stored = localStorage.getItem("theme");
+    if (stored === "light" || stored === "dark" || stored === "system") return stored;
+  } catch {
+    /* private mode */
+  }
+  return "system";
+}
 
 export function LandingNav({ installHref }: { installHref: string }) {
-  const { theme, setTheme } = useTheme();
+  const [choice, setChoice] = useState<ThemeChoice>("system");
   const [pastHero, setPastHero] = useState(false);
   const [open, setOpen] = useState(false);
   const [showScroll, setShowScroll] = useState(true);
@@ -32,11 +42,12 @@ export function LandingNav({ installHref }: { installHref: string }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const cycle = () => {
-    const current = THEMES.includes(theme as (typeof THEMES)[number]) ? (theme as (typeof THEMES)[number]) : "system";
-    const next = THEMES[(THEMES.indexOf(current) + 1) % THEMES.length];
-    setTheme(next);
-  };
+  useEffect(() => {
+    const sync = () => setChoice(readChoice());
+    sync();
+    window.addEventListener("reviewradar-theme", sync);
+    return () => window.removeEventListener("reviewradar-theme", sync);
+  }, []);
 
   return (
     <>
@@ -62,9 +73,6 @@ export function LandingNav({ installHref }: { installHref: string }) {
         <button type="button" className="md:hidden rounded-full px-2 text-[13px]" aria-expanded={open} aria-label="Open section menu" onClick={() => setOpen((v) => !v)}>
           Menu
         </button>
-        <Link href="/login" className="eyebrow px-2 text-[13px]">
-          Login
-        </Link>
         <a
           href={installHref}
           target="_blank"
@@ -73,8 +81,8 @@ export function LandingNav({ installHref }: { installHref: string }) {
         >
           Sign up
         </a>
-        <button type="button" className="rounded-full px-2 text-[12px]" aria-label={`Theme ${theme ?? "system"}`} onClick={cycle}>
-          {theme === "light" ? "Light" : theme === "dark" ? "Dark" : "Auto"}
+        <button type="button" data-theme-cycle="" className="rounded-full px-2 text-[12px]" aria-label={`Theme ${choice}`}>
+          {choice === "light" ? "Light" : choice === "dark" ? "Dark" : "Auto"}
         </button>
       </nav>
       {open ? (

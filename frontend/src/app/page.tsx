@@ -12,6 +12,7 @@ import {
   Sparkles,
   Database,
   Ban,
+  ChevronDown,
 } from "lucide-react";
 import benchmark from "@/data/benchmark.json";
 import { installUrl } from "@/lib/session";
@@ -22,13 +23,11 @@ import { BRAND } from "@/lib/brand";
 import { JsonLd } from "@/components/landing/json-ld";
 import { YmlSample } from "@/components/landing/yml-sample";
 import { BlurFade } from "@/components/magicui/blur-fade";
-import { Marquee } from "@/components/magicui/marquee";
 import { NumberTicker } from "@/components/magicui/number-ticker";
 import { AnimatedGridPattern } from "@/components/magicui/animated-grid-pattern";
 import { BentoCard, BentoGrid } from "@/components/magicui/bento-grid";
 import { BorderBeam } from "@/components/magicui/border-beam";
 import { Terminal } from "@/components/magicui/terminal";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { RadarMark } from "@/components/radar-mark";
 import { SeverityBadge } from "@/components/status-pill";
@@ -37,7 +36,6 @@ import { NoisyCompare } from "@/components/landing/noisy-compare";
 import { SignalFunnel } from "@/components/landing/signal-funnel";
 import { BenchChart, DashboardPreview } from "@/components/landing/lazy";
 
-const STACK = ["GitHub", "Python 3.11", "FastAPI", "PostgreSQL", "Redis", "Next.js 15"];
 const GITHUB = "https://github.com";
 
 export default async function LandingPage() {
@@ -51,16 +49,6 @@ export default async function LandingPage() {
       <LandingNav installHref={install} />
       <main id="content">
         <LandingHero install={install} />
-
-        <section aria-label="Stack" className="border-y border-border py-6">
-          <Marquee>
-            {STACK.map((s) => (
-              <span key={s} className="rounded-md border border-border px-4 py-2 text-13 text-muted-foreground">
-                {s}
-              </span>
-            ))}
-          </Marquee>
-        </section>
 
         <section className="mx-auto max-w-[1200px] px-4 py-16 md:py-28 lg:py-32">
           <BlurFade>
@@ -187,17 +175,7 @@ export default async function LandingPage() {
               "Ignore globs are bounded.",
             ]}
           >
-            <div className="grid gap-3 sm:grid-cols-2">
-              <YmlSample />
-              <div className="rounded-xl border border-border p-4 text-13">
-                <p className="font-medium">Rendered</p>
-                <ul className="mt-2 list-disc space-y-1 pl-4 text-muted-foreground">
-                  <li>Ignore dist/**</li>
-                  <li>Threshold: warning</li>
-                  <li>Rule: parameterized SQL</li>
-                </ul>
-              </div>
-            </div>
+            <YmlSample />
           </FeatureRow>
         </section>
 
@@ -294,40 +272,25 @@ export default async function LandingPage() {
 
         <section className="mx-auto max-w-[1200px] px-4 py-16 md:py-28 lg:py-32">
           <h2 className="font-display text-28">FAQ</h2>
-          <Accordion type="single" collapsible className="mt-6">
-            <AccordionItem value="llm">
-              <AccordionTrigger>What data is sent to the LLM provider?</AccordionTrigger>
-              <AccordionContent>
-                A redacted unified diff, PR title and body, optional team rules, optional static-analysis text. Secrets
-                are stripped first. The model has no tools.
-              </AccordionContent>
-            </AccordionItem>
-            <AccordionItem value="private">
-              <AccordionTrigger>Are private repos supported?</AccordionTrigger>
-              <AccordionContent>
-                Yes, via a GitHub App installation token minted per job and not stored.
-              </AccordionContent>
-            </AccordionItem>
-            <AccordionItem value="merge">
-              <AccordionTrigger>Can it block merges?</AccordionTrigger>
-              <AccordionContent>
-                No. It posts one COMMENT review only. It does not request changes or set status checks.
-              </AccordionContent>
-            </AccordionItem>
-            <AccordionItem value="cost">
-              <AccordionTrigger>What does it cost?</AccordionTrigger>
-              <AccordionContent>
-                The last fake-provider eval cost was ${Number(benchmark.cost_usd).toFixed(4)}. Live Gemini/Groq spend
-                depends on your keys and budgets.
-              </AccordionContent>
-            </AccordionItem>
-            <AccordionItem value="delete">
-              <AccordionTrigger>Can I delete my data?</AccordionTrigger>
-              <AccordionContent>
-                Yes. Settings → type DELETE to purge the installation. Uninstall also purges.
-              </AccordionContent>
-            </AccordionItem>
-          </Accordion>
+          <div className="mt-6">
+            <FaqItem question="What data is sent to the LLM provider?">
+              A redacted unified diff, PR title and body, optional team rules, optional static-analysis text. Secrets
+              are stripped first. The model has no tools.
+            </FaqItem>
+            <FaqItem question="Are private repos supported?">
+              Yes, via a GitHub App installation token minted per job and not stored.
+            </FaqItem>
+            <FaqItem question="Can it block merges?">
+              No. It posts one COMMENT review only. It does not request changes or set status checks.
+            </FaqItem>
+            <FaqItem question="What does it cost?">
+              The last fake-provider eval cost was ${Number(benchmark.cost_usd).toFixed(4)}. Live Gemini/Groq spend
+              depends on your keys and budgets.
+            </FaqItem>
+            <FaqItem question="Can I delete my data?">
+              Yes. Settings → type DELETE to purge the installation. Uninstall also purges.
+            </FaqItem>
+          </div>
         </section>
 
         <section className="relative overflow-hidden border-y border-border px-4 py-20">
@@ -346,6 +309,18 @@ export default async function LandingPage() {
       </main>
       <MarketingFooter githubHref={github} />
     </div>
+  );
+}
+
+function FaqItem({ question, children }: { question: string; children: ReactNode }) {
+  return (
+    <details className="group border-b border-border">
+      <summary className="flex cursor-pointer list-none items-center justify-between py-4 text-14 font-medium text-foreground [&::-webkit-details-marker]:hidden">
+        {question}
+        <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
+      </summary>
+      <p className="pb-4 text-14 text-muted-foreground">{children}</p>
+    </details>
   );
 }
 
